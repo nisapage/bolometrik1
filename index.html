@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Animasi Interaktif: Bolometrik, B-V, dan Pogson</title>
+  <style>
+    body {
+      background-color: #0b0d19;
+      color: #e0e6ed;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1, h2 { color: #61dafb; text-align: center; }
+    .card {
+      background: #161b33;
+      border: 1px solid #28315a;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .slider-box {
+      margin: 20px 0;
+      background: #0f1322;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    input[type=range] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .star-display {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 220px;
+      background: #080a14;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .star {
+      border-radius: 50%;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: #1f274a;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffd700;
+      margin: 5px 0;
+    }
+    .badge {
+      background: #e74c3c;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌌 Simulasi Magnitudo, Warna (B-V), & Pogson</h1>
+  <p style="text-align: center;">Geser slider di bawah ini untuk melihat bagaimana temperatur bintang mengubah warna, emisi energi total (Bolometrik), dan magnitudo secara langsung!</p>
+
+  <!-- BAGIAN 1: BOLOMETRIK & B-V -->
+  <div class="card">
+    <h2>1. Warna (B-V) & Koreksi Bolometrik (BC)</h2>
+    <p>Ketika temperatur berubah, puncak radiasi bintang bergeser. Lihat bagaimana cahaya yang "tak terlihat" mata (UV/Inframerah) mempengaruhi Koreksi Bolometrik!</p>
+    
+    <div class="slider-box">
+      <label for="tempSlider"><b>Temperatur Bintang: <span id="tempVal" style="color:#61dafb;">5800</span> Kelvin</b> (Matahari ≈ 5800K)</label>
+      <input type="range" id="tempSlider" min="3000" max="25000" step="100" value="5800">
+    </div>
+
+    <div class="star-display" id="starCanvas">
+      <div id="visualStar" class="star" style="width: 80px; height: 80px;">Visual</div>
+      <div id="bolStar" class="star" style="width: 80px; height: 80px; opacity: 0.3;">Total (Bolometrik)</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div>Indeks Warna (B-V)</div>
+        <div class="stat-value" id="bvVal">0.65</div>
+        <small id="colorType">Kuning (Seperti Matahari)</small>
+      </div>
+      <div class="stat-box">
+        <div>Koreksi Bolometrik (BC)</div>
+        <div class="stat-value" id="bcVal">-0.08</div>
+        <small>Selisih $m_{bol} - m_v$</small>
+      </div>
+      <div class="stat-box">
+        <div>Energi Tak Terlihat</div>
+        <div class="stat-value" id="hiddenEnergy">7%</div>
+        <small id="hiddenType">Lari ke UV/Inframerah</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAGIAN 2: LOGARITMA POGSON -->
+  <div class="card">
+    <h2>2. Pembuktian Rumus Pogson</h2>
+    <p>Skala magnitudo bersifat logaritmik: $\Delta m = -2,5 \times \log_{10}(E_1 / E_2)$. Buktikan kenapa perbandingan <b>100 kali lipat energi</b> selalu sama dengan <b>selisih 5 magnitudo</b>!</p>
+    
+    <div class="slider-box">
+      <label for="pogsonSlider"><b>Bintang A lebih terang: <span id="pogsonRatio" style="color:#ffd700;">100</span> kali lipat</b> dibanding Bintang B</label>
+      <input type="range" id="pogsonSlider" min="1" max="1000" step="1" value="100">
+    </div>
+
+    <div class="star-display">
+      <div style="text-align: center;">
+        <div id="starA" class="star" style="width: 100px; height: 100px; background: #fff; box-shadow: 0 0 40px #fff;"></div>
+        <p>Bintang A</p>
+      </div>
+      <div style="text-align: center;">
+        <div id="starB" class="star" style="width: 20px; height: 20px; background: #fff; box-shadow: 0 0 5px #fff;"></div>
+        <p>Bintang B (Referensi)</p>
+      </div>
+    </div>
+
+    <div class="stat-box" style="margin-top: 15px;">
+      <div>Selisih Magnitudo ($\Delta m = m_A - m_B$)</div>
+      <div class="stat-value" id="magDiff" style="font-size: 32px; color: #61dafb;">-5.00</div>
+      <small>Bintang A angkanya lebih kecil (karena lebih terang!)</small>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- LOGIKA BAGIAN 1: BOLOMETRIK & B-V ---
+  const tempSlider = document.getElementById('tempSlider');
+  const tempVal = document.getElementById('tempVal');
+  const bvVal = document.getElementById('bvVal');
+  const bcVal = document.getElementById('bcVal');
+  const hiddenEnergy = document.getElementById('hiddenEnergy');
+  const colorType = document.getElementById('colorType');
+  const hiddenType = document.getElementById('hiddenType');
+  const visualStar = document.getElementById('visualStar');
+  const bolStar = document.getElementById('bolStar');
+
+  function updateStarPhysics() {
+    const T = parseInt(tempSlider.value);
+    tempVal.innerText = T;
+
+    // Perkiraan empiris sederhana untuk (B-V) berdasarkan Temperatur
+    // T ≈ 4600 * ((1/(0.92*(B-V) + 1.7)) + (1/(0.92*(B-V) + 0.62))) -> Pendekatan linear sederhana untuk animasi:
+    let bv = (7000 - T) / 5500 + 0.4;
+    if (bv < -0.3) bv = -0.3;
+    if (bv > 1.8) bv = 1.8;
+    bvVal.innerText = bv.toFixed(2);
+
+    // Koreksi Bolometrik (BC): Selalu bernilai <= 0. Paling mendekati 0 dekat temperatur matahari (~6000K)
+    let bc = -1 * Math.pow((Math.log10(T) - Math.log10(6000)) * 3.5, 2);
+    if (T > 6000) bc = -1 * Math.pow((T - 6000)/8000, 1.8);
+    if (T < 6000) bc = -1 * Math.pow((6000 - T)/3000, 1.5);
+    bcVal.innerText = bc.toFixed(2);
+
+    // Hitung persentase energi yang "hilang" dari pengamatan visual
+    // Rumus Pogson balik untuk rasio energi Visual vs Bolometrik: 10^(0.4 * BC)
+    let visFraction = Math.pow(10, 0.4 * bc);
+    let hiddenPerc = Math.round((1 - visFraction) * 100);
+    hiddenEnergy.innerText = hiddenPerc + "%";
+
+    // Ubah Warna Bintang (RGB) berdasarkan Temperatur
+    let r = 255, g = 255, b = 255;
+    if (T < 4000) { r = 255; g = 100; b = 50; colorType.innerText = "Merah (Dingin)"; hiddenType.innerText = "Lari ke Inframerah"; }
+    else if (T < 5200) { r = 255; g = 180; b = 80; colorType.innerText = "Jingga"; hiddenType.innerText = "Lari ke Inframerah"; }
+    else if (T < 6500) { r = 255; g = 240; b = 150; colorType.innerText = "Kuning (Seperti Matahari)"; hiddenType.innerText = "Sangat Efisien di Visual"; }
+    else if (T < 10000) { r = 240; g = 245; b = 255; colorType.innerText = "Putih Terang"; hiddenType.innerText = "Lari ke UV"; }
+    else { r = 150; g = 200; b = 255; colorType.innerText = "Biru (Sangat Panas!)"; hiddenType.innerText = "Lari kencang ke UV!"; }
+
+    let colorStr = `rgb(${r},${g},${b})`;
+    visualStar.style.background = colorStr;
+    visualStar.style.boxShadow = `0 0 ${30 * visFraction}px ${colorStr}`;
+    
+    // Bintang bolometrik memvisualisasikan ukuran total energi jika semua spektrum terlihat mata
+    let totalSize = 70 + (hiddenPerc * 0.8);
+    bolStar.style.width = totalSize + "px";
+    bolStar.style.height = totalSize + "px";
+    bolStar.style.background = colorStr;
+    bolStar.style.boxShadow = `0 0 50px ${colorStr}`;
+    bolStar.style.opacity = 0.4;
+  }
+
+  tempSlider.addEventListener('input', updateStarPhysics);
+  updateStarPhysics();
+
+  // --- LOGIKA BAGIAN 2: LOGARITMA POGSON ---
+  const pogsonSlider = document.getElementById('pogsonSlider');
+  const pogsonRatio = document.getElementById('pogsonRatio');
+  const magDiff = document.getElementById('magDiff');
+  const starA = document.getElementById('starA');
+
+  function updatePogson() {
+    const ratio = parseFloat(pogsonSlider.value);
+    pogsonRatio.innerText = ratio;
+
+    // Rumus Pogson: Δm = -2.5 * log10(E1 / E2)
+    const deltaM = -2.5 * Math.log10(ratio);
+    magDiff.innerText = deltaM.toFixed(2);
+
+    // Animasi ukuran dan efek terang Bintang A
+    let newSize = 20 + Math.sqrt(ratio) * 6;
+    if (newSize > 140) newSize = 140; // batas maksimal layar
+    starA.style.width = newSize + "px";
+    starA.style.height = newSize + "px";
+    starA.style.boxShadow = `0 0 ${newSize * 0.8}px #fff`;
+  }
+
+  pogsonSlider.addEventListener('input', updatePogson);
+  updatePogson();
+</script>
+</body>
+</html>
